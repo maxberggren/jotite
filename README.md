@@ -95,7 +95,7 @@ Open one or more files (a path that doesn't exist yet is created on first save):
 jotite ~/Documents/notes/mynote.md other.md
 ```
 
-Jotite runs as a single instance: launching it again opens files in the running app, and plain `jotite` opens a new note window (or brings forward the window that already shows today's note).
+Jotite runs as a single instance: launching it again opens files in the running app, and plain `jotite` opens today's note (or a new untitled note window if today's note is already open).
 
 Run the test suite from the repository root:
 ```bash

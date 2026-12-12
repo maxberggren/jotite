@@ -374,6 +374,53 @@ async function run(app) {
         host.forceClose();
     }
 
+    // ---- Plain `jotite` (activate) opens today's note, then blank windows --
+    {
+        const { FileManager } = imports.file.fileManager;
+        const { SettingsManager } = imports.settings.settingsManager;
+        app._draftsChecked = true;
+        for (const x of app._jotWindows()) x.forceClose();
+        await sleep(100);
+
+        const todayPath = FileManager.todayNotePath(new SettingsManager());
+        GLib.mkdir_with_parents(GLib.path_get_dirname(todayPath), 0o700);
+        GLib.file_set_contents(todayPath, '# Today\n\nExisting note\n');
+
+        const activate = () => JotApplication.prototype.vfunc_activate.call(app);
+        activate();
+        await sleep(100);
+        check('activate: opens today note first', app._jotWindows().length === 1);
+        const todayWin = app._jotWindows()[0];
+        check('activate: first window has today path', todayWin.getFilePath() === todayPath,
+            String(todayWin.getFilePath()));
+
+        activate();
+        await sleep(100);
+        check('activate: second launch opens a second window', app._jotWindows().length === 2,
+            String(app._jotWindows().length));
+        const blankWin = app._jotWindows().find(w => w !== todayWin);
+        check('activate: second window is blank/untitled', !!blankWin && blankWin.getFilePath() === null,
+            String(blankWin?.getFilePath()));
+
+        activate();
+        await sleep(100);
+        check('activate: third launch opens a third window', app._jotWindows().length === 3,
+            String(app._jotWindows().length));
+        const blankCount = app._jotWindows().filter(w => w.getFilePath() === null).length;
+        check('activate: extra windows stay untitled', blankCount === 2, String(blankCount));
+
+        todayWin.forceClose();
+        await sleep(100);
+        activate();
+        await sleep(100);
+        const reopenedToday = app._jotWindows().filter(w => w.getFilePath() === todayPath);
+        check('activate: reopens today note once its window is closed', reopenedToday.length === 1,
+            String(reopenedToday.length));
+
+        for (const x of app._jotWindows()) x.forceClose();
+        await sleep(100);
+    }
+
     // ---- Teardown: everything closes cleanly -------------------------------
     for (const x of app._jotWindows()) x.forceClose();
     await sleep(100);

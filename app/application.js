@@ -96,16 +96,14 @@ class JotApplication extends Adw.Application {
             return;
         const JotWindow = this._JotWindow();
         const { FileManager } = imports.file.fileManager;
-        // Raise the window that already shows today's note, if any
-        const existing = this._jotWindows().find(w => {
+        // Open today's note if no window already shows it; otherwise open a
+        // fresh untitled note window so repeated launches never fight over the
+        // same file.
+        const todayOpen = this._jotWindows().some(w => {
             const path = w.getFilePath();
             return path && path === FileManager.todayNotePath(w._settingsManager);
         });
-        if (existing) {
-            existing.present();
-            return;
-        }
-        new JotWindow(this).present();
+        new JotWindow(this, todayOpen ? { blank: true } : {}).present();
     }
 
     vfunc_open(files, _hint) {

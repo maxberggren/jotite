@@ -42,7 +42,7 @@ let _windowSerial = 0;
 
 var JotWindow = GObject.registerClass(
 class JotWindow extends Adw.ApplicationWindow {
-    // options: { file: Gio.File, draft: {id, text, modified} }
+    // options: { file: Gio.File, draft: {id, text, modified}, blank: boolean }
     _init(application, options = {}) {
         super._init({
             application,
@@ -94,6 +94,8 @@ class JotWindow extends Adw.ApplicationWindow {
             this._loadInitialFile(options.file);
         else if (options.draft)
             this.restoreDraft(options.draft);
+        else if (options.blank)
+            this._newFile();
         else
             this._loadTodayOrNew();
 
